@@ -15,14 +15,15 @@
         android:scaleType="centerCrop" />
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:layout_gravity="end"
         android:id="@+id/image_item_new_icon"
         android:layout_width="@dimen/feed_icon_new_size"
         android:layout_height="@dimen/feed_icon_new_size"
-        android:scaleType="centerCrop"
+        android:layout_gravity="end"
         android:layout_marginEnd="@dimen/feed_icon_new_margin"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
         app:srcCompat="@drawable/ic_new"
-        tools:visibility="visible"/>
+        tools:visibility="visible" />
     <LinearLayout
         android:gravity="center_horizontal"
         android:layout_gravity="end"

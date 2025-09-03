@@ -199,6 +199,7 @@
     <string name="category_tab_changer">changer</string>
     <string name="category_tab_daily">24 hours</string>
     <string name="category_tab_double">double</string>
+    <string name="category_tab_exclusive">exclusive</string>
     <string name="category_tab_home">home</string>
     <string name="category_tab_new">new</string>
     <string name="category_tab_parallax">parallax</string>

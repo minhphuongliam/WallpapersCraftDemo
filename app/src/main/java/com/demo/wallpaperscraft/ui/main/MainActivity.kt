@@ -17,7 +17,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::infl
     private lateinit var appBarConfiguration: AppBarConfiguration
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        setTheme(R.style.CraftTheme)
+        setTheme(R.style.CraftTheme_NoActionBar)
         super.onCreate(savedInstanceState)
 
         val navHostFragment = supportFragmentManager

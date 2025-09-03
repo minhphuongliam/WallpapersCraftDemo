@@ -2,6 +2,7 @@ package com.demo.wallpaperscraft.data.repository
 
 import com.demo.wallpaperscraft.data.local.entity.FavoriteEntity
 import com.demo.wallpaperscraft.data.model.Category
+import com.demo.wallpaperscraft.data.model.ImageType
 import com.demo.wallpaperscraft.data.model.Wallpaper
 import kotlinx.coroutines.flow.Flow
 
@@ -14,13 +15,13 @@ interface WallpaperRepository {
     suspend fun getWallpapers(
         categoryId: Int,
         sortBy: String,
-        types: List<String>, // <-- THÊM VÀO
+        types: List<ImageType>, // <-- THAY ĐỔI Ở ĐÂY
         offset: Int,
         limit: Int
     ): Result<List<Wallpaper>>
     suspend fun searchWallpapers(
         query: String,
-        types: List<String>,
+        types: List<ImageType>, // <-- THAY ĐỔI Ở ĐÂY
         offset: Int,
         limit: Int
     ): Result<List<Wallpaper>>

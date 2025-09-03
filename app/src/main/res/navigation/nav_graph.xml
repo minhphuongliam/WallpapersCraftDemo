@@ -20,6 +20,6 @@
         android:id="@+id/homeFragment"
         android:name="com.demo.wallpaperscraft.ui.home.HomeFragment"
         android:label="fragment_home"
-        tools:layout="@layout/fragment_home"/>
+        tools:layout="@layout/fragment_category"/>
 
 </navigation>

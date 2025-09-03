@@ -1,14 +1,19 @@
 package com.demo.wallpaperscraft.data.repository
 
+import android.util.Log
 import com.demo.wallpaperscraft.data.local.dao.CollectionDao
 import com.demo.wallpaperscraft.data.local.dao.FavoriteDao
 import com.demo.wallpaperscraft.data.local.dao.HistoryDao
 import com.demo.wallpaperscraft.data.local.entity.FavoriteEntity
 import com.demo.wallpaperscraft.data.model.Category
+import com.demo.wallpaperscraft.data.model.ImageType
 import com.demo.wallpaperscraft.data.model.ImageVersion
+import com.demo.wallpaperscraft.data.model.SortType
 import com.demo.wallpaperscraft.data.model.Stats
 import com.demo.wallpaperscraft.data.model.Wallpaper
 import com.demo.wallpaperscraft.data.model.WallpaperUrls
+import com.demo.wallpaperscraft.util.AppConfig
+import com.demo.wallpaperscraft.util.PrefsHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -18,7 +23,8 @@ import javax.inject.Singleton
 class WallpaperRepositoryImpl @Inject constructor(
     private val favoriteDao: FavoriteDao,
     private val historyDao: HistoryDao,
-    private val collectionDao: CollectionDao
+    private val collectionDao: CollectionDao,
+    private val prefsHelper: PrefsHelper
     // Tạm thời chưa cần ApiService
 )  : WallpaperRepository {
 
@@ -64,21 +70,31 @@ class WallpaperRepositoryImpl @Inject constructor(
     override suspend fun getWallpapers(
         categoryId: Int,
         sortBy: String,
-        types: List<String>,
+        types: List<ImageType>, // <-- THAY ĐỔI Ở ĐÂY
         offset: Int,
         limit: Int
     ): Result<List<Wallpaper>> {
         delay(1000)
 
+        // Kích thước màn
+        val screenWidth = prefsHelper.screenWidth
+        val screenHeight = prefsHelper.screenHeight
+
+        // Log ra để kiểm tra (có thể xóa sau)
+        Log.d("Repo - getWallpapers", "Requesting with resolution: ${screenWidth}x${screenHeight}")
+
         val representativeImageUrl = mockCategoryList.find { it.id == categoryId }?.coverUrl
             ?: "https://images.wallpaperscraft.com/image/single/136273_1920x1920.jpg" // Fallback
 
-        // Giả lập logic lọc theo 'types'
-        val isPremiumRequest = types.contains("premium")
-        val isFreeRequest = types.contains("free")
+        // Chuyển đổi Enum thành List<String> trước khi gọi API thật sau này
+        val typeStrings = types.map { it.value }
+
+        // Logic mock sẽ được cập nhật để sử dụng `typeStrings`
+        val isPremiumRequest = typeStrings.contains(ImageType.PREMIUM.value)
+        val isFreeRequest = typeStrings.contains(ImageType.FREE.value)
 
         val totalMockWallpapers = (0 until 100).map { index ->
-            val isPremium = index % 4 == 0 // Cứ 4 ảnh thì có 1 ảnh premium
+            val isPremium = index % 3 == 0 // Cứ 3 ảnh thì có 1 ảnh premium
             createMockWallpaper(index, categoryId, sortBy, representativeImageUrl, isPremium)
         }.filter {
             // Lọc theo yêu cầu
@@ -138,17 +154,24 @@ class WallpaperRepositoryImpl @Inject constructor(
 
     override suspend fun searchWallpapers(
         query: String,
-        types: List<String>,
+        types: List<ImageType>, // <-- THAY ĐỔI Ở ĐÂY
         offset: Int,
         limit: Int
     ): Result<List<Wallpaper>> {
+        // LẤY KÍCH THƯỚC MÀN HÌNH TỪ PREFSHELPER
+        val screenWidth = prefsHelper.screenWidth
+        val screenHeight = prefsHelper.screenHeight
+
+        // Log ra để kiểm tra (có thể xóa sau)
+        Log.d("Repo_searchWallpapers()", "Requesting with resolution: ${screenWidth}x${screenHeight}")
+
         // Trong môi trường mock, chúng ta có thể tái sử dụng logic của getWallpapers
         // nhưng với một categoryId đặc biệt để phân biệt.
         // Khi kết nối API thật, đây sẽ là một lệnh gọi đến apiService.searchWallpapers(...)
 
         // Giả lập logic tìm kiếm bằng cách trả về kết quả tương tự như một category
         val searchResultCategoryId = query.hashCode() // Dùng hash của query để tạo ID giả
-        return getWallpapers(searchResultCategoryId, "search", types, offset, limit)
+        return getWallpapers(searchResultCategoryId, SortType.BY_RATING.value, types, offset, limit)
     }
     // CÁC HÀM FAVORITE
 
